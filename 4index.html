@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portfolio + To-Do + Products</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f7f7f7; }
+    nav { background: #222; }
+    nav ul { margin: 0; padding: 0; display: flex; list-style: none; }
+    nav li { flex: 1; }
+    nav a { display: block; text-align: center; color: #fff; text-decoration: none; padding: 1em; }
+    nav a:hover { background: #444; }
+    section { padding: 2em 1em; margin: 2em auto; background: #fff; max-width: 900px; border-radius: 6px; box-shadow: 0 2px 10px #0002; }
+    h1, h2 { margin-top: 0; }
+    .card-list { display: flex; gap: 24px; flex-wrap: wrap; }
+    .card { background: #f0f0f0; border-radius: 6px; padding: 1em; min-width: 200px; max-width: 260px; flex: 1 1 200px; }
+    /* To-Do styles */
+    #todo-app input, #todo-app button { padding: .6em; margin-right: .5em; }
+    #tasks li { background: #e0f7fa; margin-bottom: 6px; padding: 7px; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+    #tasks button { border: none; background: #e65100; color: #fff; padding: 3px 10px; border-radius: 3px; cursor: pointer; }
+    #tasks button:hover { background: #ab3b03; }
+    /* Product styles */
+    #product-list li {
+      margin: 10px 0;
+      padding: 12px;
+      background: #f8bbd0;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      list-style: none;
+    }
+    #product-list img {
+      width: 70px;
+      height: 70px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px #0002;
+    }
+    label { margin-right: 8px; }
+    /* Contact form */
+    #contact input, #contact textarea, #contact button { width: 100%; margin: .5em 0; padding: .7em; }
+    #contact button { background: #333; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    #contact button:hover { background: #444; }
+    /* Footer */
+    footer { background: #222; color: #fff; text-align: center; padding: 1em 0; margin-top: 2em; }
+    /* Responsive */
+    @media (max-width: 700px) {
+      .card-list { flex-direction: column; }
+      .card { max-width: 100%; min-width: 0;}
+      nav ul { flex-direction: column; }
+      #product-list li { flex-direction: column; align-items: flex-start; }
+      #product-list img { width: 100%; height: auto; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#todo-app">To-Do</a></li>
+      <li><a href="#products">Products</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+
+  <section id="about">
+    <h1>About Me</h1>
+    <p>
+      I'm sathwik passionate about creative interfaces and interactive problem-solving. Skilled in HTML, CSS, JavaScript, and responsive layouts.
+    </p>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="card-list">
+      <div class="card">
+        <h3>Portfolio Website</h3>
+        <p>A multi-page, responsive portfolio site showcasing professional work and contact information.</p>
+      </div>
+      <div class="card">
+        <h3>To-Do App</h3>
+        <p>Keep track of your daily tasks with instant, local storage persistence.</p>
+      </div>
+      <div class="card">
+        <h3>Product Listing Page</h3>
+        <p>Sort and filter available products by category, price, and rating.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="todo-app">
+    <h2>To-Do List</h2>
+    <input id="new-task" type="text" placeholder="Add a new task">
+    <button id="add-btn">Add</button>
+    <ul id="tasks"></ul>
+  </section>
+
+  <section id="products">
+    <h2>Product Listing</h2>
+    <label>Category:
+      <select id="category">
+        <option value="">All</option>
+        <option value="electronics">Electronics</option>
+        <option value="apparel">Apparel</option>
+      </select>
+    </label>
+    <label>Max Price:
+      <input type="number" id="max-price" value="1000">
+    </label>
+    <label>Sort by:
+      <select id="sort">
+        <option value="rating">Rating</option>
+        <option value="price">Price</option>
+      </select>
+    </label>
+    <ul id="product-list"></ul>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <form id="contact-form">
+      <input type="text" placeholder="Your Name" required>
+      <input type="email" placeholder="Your Email" required>
+      <textarea placeholder="Your Message" required></textarea>
+      <button type="submit">Send</button>
+    </form>
+    <p id="contact-message"></p>
+  </section>
+
+  <footer>
+    &copy; 2025 My Portfolio — Connect: 
+    <a href="#" style="color: #90caf9;">LinkedIn</a>
+    <a href="#" style="color: #ff8a65;">Twitter</a>
+    <a href="#" style="color: #f06292;">Instagram</a>
+  </footer>
+
+  <script>
+    // To-Do List with localStorage
+    let tasks = [];
+    function saveTasks() {
+      localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+    function loadTasks() {
+      const stored = localStorage.getItem('tasks');
+      tasks = stored ? JSON.parse(stored) : [];
+      renderTasks();
+    }
+    function addTask(text) {
+      tasks.push(text);
+      saveTasks();
+      renderTasks();
+    }
+    function renderTasks() {
+      const ul = document.getElementById('tasks');
+      ul.innerHTML = '';
+      tasks.forEach((task, idx) => {
+        let li = document.createElement('li');
+        li.textContent = task;
+        let btn = document.createElement('button');
+        btn.textContent = "Delete";
+        btn.onclick = () => {
+          tasks.splice(idx, 1);
+          saveTasks();
+          renderTasks();
+        };
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+    }
+    document.getElementById('add-btn').onclick = () => {
+      const input = document.getElementById('new-task');
+      if (input.value.trim()) {
+        addTask(input.value.trim());
+        input.value = '';
+      }
+    };
+    loadTasks();
+
+    // Product Listing with filter/sort and images
+    const products = [
+      { name: "Laptop", category: "electronics", price: 900, rating: 4.5, image: "https://via.placeholder.com/70?text=Laptop" },
+      { name: "T-Shirt", category: "apparel", price: 20, rating: 4.0, image: "https://via.placeholder.com/70?text=T-Shirt" },
+      { name: "Headphones", category: "electronics", price: 70, rating: 3.8, image: "https://via.placeholder.com/70?text=Headphones" },
+      { name: "Sneakers", category: "apparel", price: 50, rating: 4.3, image: "https://via.placeholder.com/70?text=Sneakers" },
+      { name: "Smartphone", category: "electronics", price: 600, rating: 4.7, image: "https://via.placeholder.com/70?text=Phone" }
+    ];
+
+    function filterSortProducts() {
+      let cat = document.getElementById('category').value;
+      let max = parseFloat(document.getElementById('max-price').value) || Infinity;
+      let sort = document.getElementById('sort').value;
+
+      let filtered = products.filter(p =>
+        (!cat || p.category === cat) && p.price <= max
+      );
+      filtered.sort((a, b) =>
+        sort === 'rating' ? b.rating - a.rating : a.price - b.price
+      );
+
+      let ul = document.getElementById('product-list');
+      ul.innerHTML = '';
+      filtered.forEach(p => {
+        let li = document.createElement('li');
+
+        let img = document.createElement('img');
+        img.src = p.image;
+        img.alt = p.name;
+
+        let info = document.createElement('div');
+        info.innerHTML = `<strong>${p.name}</strong><br>$${p.price} - Rating: ${p.rating}`;
+
+        li.appendChild(img);
+        li.appendChild(info);
+        ul.appendChild(li);
+      });
+    }
+
+    document.getElementById('category').onchange = filterSortProducts;
+    document.getElementById('max-price').oninput = filterSortProducts;
+    document.getElementById('sort').onchange = filterSortProducts;
+    window.onload = filterSortProducts;
+
+    // Simple contact message handler
+    document.getElementById('contact-form').onsubmit = function(e) {
+      e.preventDefault();
+      document.getElementById('contact-message').textContent =
+        "Thank you for contacting us!";
+      this.reset();
+    }
+  </script>
+</body>
+</html>
